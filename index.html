@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>에겐 테토 호르몬 측정기</title>
+<meta property="og:title" content="에겐 테토 호르몬 측정기">
+<meta property="og:description" content="1분 만에 팩트 체크!">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--bg:#ffe9f1;--card:#fff;--ink:#33222e;--sub:#806877;--pink:#ff5c93;--blue:#5b8cff;--soft:#fff2f7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#21161d;--card:#31222b;--ink:#fff0f6;--sub:#c9adbb;--soft:#412d39}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,sans-serif;word-break:keep-all;line-height:1.55}
+main{max-width:460px;margin:auto;min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
+.card{background:var(--card);border-radius:28px;padding:28px 22px;box-shadow:0 8px 0 #ff5c9326;text-align:center;margin-bottom:16px}
+.in{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateX(18px)}}
+.badge{display:inline-block;background:var(--soft);border:2px dashed var(--pink);border-radius:99px;padding:5px 14px;font-weight:700;font-size:13px}
+h1{font-size:34px;line-height:1.25;margin:16px 0 10px;font-weight:900}
+h2{font-size:22px;margin:6px 0}h3{font-size:16px;margin-bottom:8px}
+p{color:var(--sub)}
+.big{font-size:88px;line-height:1.3}
+button{font:700 16px/1.5 Pretendard,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:16px;width:100%;margin-top:12px;cursor:pointer;box-shadow:0 5px 0 #ff5c9355;transition:transform .2s cubic-bezier(.3,2.5,.5,1)}
+button:active{transform:scale(.94) translateY(3px)}
+button:focus-visible{outline:3px solid var(--blue)}
+.main{background:var(--pink);border-color:var(--pink);color:#fff;font-size:18px}
+.opt{text-align:left;min-height:96px}.opt b{color:var(--pink);margin-right:8px;font-size:20px}
+.opt+.opt b{color:var(--blue)}
+.bar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--pink));border-radius:99px;transition:width .8s}
+.top{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.tags span{display:inline-block;background:var(--soft);border-radius:99px;padding:5px 11px;margin:4px 2px;font-size:14px;font-weight:700}
+.left{text-align:left}.stat{margin-bottom:14px}
+.spin{font-size:72px;animation:spin .6s ease-in-out infinite alternate}@keyframes spin{from{transform:rotate(-12deg)}to{transform:rotate(12deg) scale(1.1)}}
+#modal{position:fixed;inset:0;background:#000c;display:none;overflow:auto;padding:20px;text-align:center;z-index:9}
+#modal .box{max-width:340px;margin:auto}#modal img{width:100%;border-radius:18px;margin:12px 0;-webkit-touch-callout:default}#modal p{color:#fff;font-weight:700}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#33222e;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;width:max-content;max-width:90%;display:none;z-index:10}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="modal" role="dialog" aria-modal="true"><div class="box">
+<p>이미지를 꾹 눌러 저장해 주세요 📲</p>
+<img id="preview" alt="결과 스토리 카드">
+<button onclick="modal.style.display='none'">닫기 👌</button>
+</div></div>
+<div id="toast" role="status"></div>
+<script>
+const D={ "title": "에겐 테토 호르몬 측정기", "subtitle": "내 안의 에스트로겐과 테스토스테론 비율, 1분 만에 팩트 체크!", "questions": [
+{ "id": 1, "question": "친구가 '나 오늘 좀 우울해서 머리 잘랐어'라고 톡 보냈을 때 내 첫 반응은?", "options": { "A": { "text": "헐 왜 우울해ㅠㅠ 무슨 일 있어?? 머리 어때 사진 찍어봐!", "scores": ["egen_max", "egen_chaos"] }, "B": { "text": "오 시원하겠네 인증샷 ㄱㄱ 근데 왜 우울함? 마라탕 먹으러 갈래?", "scores": ["teto_max", "teto_chill"] } } },
+{ "id": 2, "question": "급식실 줄이 운동장까지 섰을 때 나의 행동은?", "options": { "A": { "text": "친구들이랑 수다 떨면서 얌전히 기다림. 기다리는 것도 나름 재밌음", "scores": ["egen_max", "teto_egen_mix"] }, "B": { "text": "한숨 푹 쉬고 매점 튀어가거나 줄 줄어드는 타이밍 각 재면서 눈치 게임함", "scores": ["teto_max", "egen_teto_mix"] } } },
+{ "id": 3, "question": "짝사랑하는 애랑 복도에서 딱 마주쳤다! 내 머릿속은?", "options": { "A": { "text": "심장 멎음. 괜히 앞머리 만지면서 못 본 척 스쳐 지나가고 뒤에 가서 후회함", "scores": ["egen_max", "egen_chaos", "teto_egen_mix"] }, "B": { "text": "어? 안녕ㅋㅋ 하고 자연스럽게 눈 마주치고 쿨하게 인사 박고 지나감", "scores": ["teto_max", "egen_teto_mix", "teto_chill"] } } },
+{ "id": 4, "question": "수행평가 조별과제 팀장이 아무것도 안 하고 잠수 탔다.", "options": { "A": { "text": "속으로 천불 나는데 말은 못 하고 내가 다 만들어서 제출함ㅠ", "scores": ["egen_max", "teto_egen_mix"] }, "B": { "text": "단톡에 바로 호출 박고 답 없으면 쌤한테 이름 빼달라고 직진함", "scores": ["teto_max", "egen_teto_mix"] } } },
+{ "id": 5, "question": "주말에 친구랑 약속 잡을 때 내 스타일은?", "options": { "A": { "text": "이쁜 카페 찾아보고 인스타 릴스 보면서 '여기 가자!' 링크 5개 보냄", "scores": ["egen_max", "egen_chaos"] }, "B": { "text": "아무 데나 가자 ㅇㅇ 일단 2시에 역에서 보고 땡기는 거 먹자", "scores": ["teto_max", "teto_chill"] } } },
+{ "id": 6, "question": "친구랑 길 가다가 갑자기 내 취향 저격 댕댕이를 봤다!", "options": { "A": { "text": "꺄악 저거 봐ㅠㅠㅠ 미쳤다 진짜 귀여워... (사진 찍고 난리 남)", "scores": ["egen_chaos", "egen_teto_mix"] }, "B": { "text": "오 귀엽네. 하고 속으로만 10초 동안 앓다가 겉으론 무덤덤하게 걸어감", "scores": ["teto_egen_mix", "teto_chill"] } } },
+{ "id": 7, "question": "시험 전날 새벽 2시, 공부가 1도 안 된 상태에서 내 선택은?", "options": { "A": { "text": "이미 망한 거 감성 플레이리스트 틀고 인스타 새벽 갬성 스토리 올림", "scores": ["egen_chaos", "teto_chill", "egen_max"] }, "B": { "text": "에라 모르겠다 벼락치기 풀악셀 밟거나 걍 쿨하게 알람 맞추고 잠", "scores": ["teto_max", "egen_teto_mix", "teto_egen_mix"] } } },
+{ "id": 8, "question": "친구가 내 최애나 취향을 은근슬쩍 무시하는 드립을 쳤을 때!", "options": { "A": { "text": "웃으면서 넘기긴 했는데 집에 와서 이불 속에서 '아까 이렇게 말할걸' 시뮬 돌림", "scores": ["egen_chaos", "teto_egen_mix"] }, "B": { "text": "어쩔ㅋㅋ 취존 좀 해라~ 하고 그 자리에서 바로 맞받아쳐서 입 막음", "scores": ["egen_teto_mix", "teto_chill"] } } } ],
+"results": [
+{ "id": "egen_max", "emoji": "🎀", "name": "인간 에겐 그 자체", "subtitle": "에스트로겐 99.9%, 감성으로 숨 쉬는 몽글몽글 인간", "hashtags": ["#감성충만", "#공감요정", "#눈물버튼"], "description": "친구 이야기 듣다가 같이 울어주는 타고난 공감 만렙러임. 사소한 말 한마디에도 의미 부여 엄청 하고 밤마다 혼자 감성 폭발해서 이불 킥 자주 함. 거절을 잘 못해서 손해 볼 때도 많지만 특유의 다정함 때문에 주변에 늘 사람이 꼬임. 가끔은 테토력 10%만 빌려와서 단호해질 필요가 있음!", "stats": { "에겐력": 98, "눈치력": 92, "직진력": 15 }, "bestMatch": { "name": "겉테속에 반전캐", "reason": "내가 우유부단할 때 옆에서 딱 중심 잡아주고 은근히 다정하게 챙겨줘서 심쿵함" }, "worstMatch": { "name": "야생의 테토 인간", "reason": "말 한마디가 너무 직설적이라 나 혼자 상처받고 말문 막힐 확률 100%" } },
+{ "id": "teto_max", "emoji": "🔥", "name": "야생의 테토 인간", "subtitle": "테스토스테론 과다 분비, 브레이크 없는 직진 불도저", "hashtags": ["#노빠꾸직진", "#쿨내진동", "#팩폭장인"], "description": "고민할 시간에 일단 저지르고 보는 실행력 갑 행동파임. 감정 기복 심하거나 빙빙 돌려 말하는 거 세상에서 제일 답답해함. 친구들 사이에서 리더 역할이나 분위기 메이커를 도맡아 하지만 가끔 눈치 없이 팩폭 날려서 싸해질 때가 있음. 그래도 뒤끝 1도 없고 의리 하나는 진짜 끝판왕임!", "stats": { "테토력": 99, "직진력": 96, "섬세함": 12 }, "bestMatch": { "name": "겉에속테 맑눈광", "reason": "겉으론 얌전해 보여도 속마음이 시원시원해서 말 잘 통하고 티키타카 미쳤음" }, "worstMatch": { "name": "인간 에겐 그 자체", "reason": "내가 아무 생각 없이 던진 말에 혼자 삐져서 며칠 앓으면 진짜 미치고 팔짝 뜀" } },
+{ "id": "egen_teto_mix", "emoji": "🦔", "name": "겉테속에 반전캐", "subtitle": "겉은 쿨한 테토인데 속은 유리멘탈 에겐인 겉바속촉", "hashtags": ["#겉바속촉", "#츤데레", "#내사람한정다정"], "description": "처음 보면 말투도 쎄고 엄청 쿨해 보이는데 막상 친해지면 세상 다정하고 눈물도 많음. 남들 앞에선 센 척 오지게 해놓고 집에 와서 혼자 상처받고 끙끙 앓는 스타일임. 할 말은 다 하는 것 같아도 의외로 거절 못 해서 뒤에서 다 해주는 츤데레임. 친한 애들만 아는 이 반전 매력 때문에 입덕하는 애들 많음!", "stats": { "반전매력": 95, "테토력": 65, "에겐력": 70 }, "bestMatch": { "name": "인간 에겐 그 자체", "reason": "내 속마음의 여린 구석을 귀신같이 알아채고 따뜻하게 감싸줘서 힐링됨" }, "worstMatch": { "name": "배터리 5% 테토", "reason": "둘 다 겉으로 텐션 안 올려서 같이 있으면 공기 중에 정적만 맴돌 수 있음" } },
+{ "id": "teto_egen_mix", "emoji": "🦊", "name": "겉에속테 맑눈광", "subtitle": "순둥한 얼굴로 할 말 다 하고 속은 단단한 외유내강", "hashtags": ["#맑눈광", "#외유내강", "#손절칼같음"], "description": "겉보기엔 순둥순둥하고 착해 보여서 만만하게 보는 애들 있는데 사실 속은 강철 멘탈임. 평소엔 맞춰주다가 선 넘는 순간 눈빛 바뀌면서 조용히 손절 치는 무서운 타입임. 감정에 휘둘리는 것 같아도 결정적인 순간엔 누구보다 냉정하게 손익 계산 다 함. 겉모습에 속아서 건드렸다가 큰코다치는 애들 한둘이 아님!", "stats": { "멘탈력": 91, "손절력": 94, "감성력": 55 }, "bestMatch": { "name": "야생의 테토 인간", "reason": "앞에서 대놓고 솔직하게 굴어줘서 뒤에서 머리 굴릴 필요 없이 편하게 놀 수 있음" }, "worstMatch": { "name": "에겐 호소인 댕댕이", "reason": "징징거리는 거 초반엔 받아주는데 계속되면 속으로 피곤해서 거리 두게 됨" } },
+{ "id": "egen_chaos", "emoji": "🐶", "name": "에겐 호소인 댕댕이", "subtitle": "감성적인 척하지만 실상은 텐션 미친 인싸 관종러", "hashtags": ["#감성호소인", "#텐션만렙", "#관종력상승"], "description": "새벽엔 감성 글귀 올리면서 에겐인 척하는데 낮만 되면 시끄러운 댕댕이로 변신함. 리액션이 너무 커서 옆에서 보고 있으면 웃겨 죽겠고 가끔 텐션 주체를 못 함. 정 많고 사람 좋아해서 인맥은 넓은데 정작 혼자 있을 땐 급격히 쭈글아드는 외로움쟁이임. 호르몬 비율은 반반인데 걍 기분파라 그날그날 다름!", "stats": { "텐션력": 97, "드립력": 89, "진지함": 18 }, "bestMatch": { "name": "배터리 5% 테토", "reason": "내가 혼자 떠들고 난리 쳐도 옆에서 영혼 없이 잘 받아줘서 개그 콤비 됨" }, "worstMatch": { "name": "겉에속테 맑눈광", "reason": "내가 진지하게 감성 잡을 때 옆에서 맑은 눈으로 팩트 꽂아서 현타 오게 만듦" } },
+{ "id": "teto_chill", "emoji": "🦥", "name": "배터리 5% 테토", "subtitle": "싸우기도 귀찮고 설레기도 귀찮은 만렙 귀차니즘", "hashtags": ["#귀차니즘", "#무념무상", "#효율충"], "description": "기본 베이스가 테토라 쓸데없는 감정 소모나 감정싸움 자체를 극도로 귀찮아함. 누가 뭐라고 하든 '어쩌라고' 마인드로 흘려듣는 멘탈 갑이지만 사실 걍 생각하기 싫은 거임. 연애나 인간관계도 밀당 없이 편한 게 최고라고 생각함. 가끔 꽂히는 거 생기면 테토력 풀충전되는데 평상시엔 절전 모드 유지 중임!", "stats": { "귀찮음": 99, "평정심": 90, "호들갑": 8 }, "bestMatch": { "name": "에겐 호소인 댕댕이", "reason": "알아서 다 계획 짜고 떠들어줘서 나는 옆에서 숟가락만 얹고 웃기만 하면 됨" }, "worstMatch": { "name": "겉테속에 반전캐", "reason": "상대가 은근히 챙겨주는 거 눈치 못 채고 반응 시큰둥해서 상대 서운하게 만듦" } } ] };
+
+const app=document.getElementById('app'),modal=document.getElementById('modal'),N=D.questions.length;
+let ans=[],busy=false,R;
+const emoji=n=>D.results.find(r=>r.name===n).emoji;
+function show(h){app.innerHTML='<div class="in">'+h+'</div>';scrollTo(0,0)}
+function start(){ans=[];busy=false;show(`<div class="card"><span class="badge">🧪 ${N}문항, 1분 컷</span><div class="big">🎀🔥</div><h1>${D.title}</h1><p>${D.subtitle}</p><button class="main" onclick="ask()">테스트 시작하기 💖</button></div>`)}
+function ask(){busy=false;const i=ans.length,q=D.questions[i];
+show(`<div class="top"><span>Q${q.id}</span><span>${i+1}/${N}</span></div><div class="bar"><i style="width:${(i+1)/N*100}%"></i></div><div class="card" style="margin-top:20px"><h2>${q.question}</h2></div>${['A','B'].map(k=>`<button class="opt" onclick="pick('${k}')"><b>${k}</b>${q.options[k].text}</button>`).join('')}<button onclick="back()">이전으로 ↩️</button>`)}
+function back(){if(busy)return;if(!ans.length)return start();ans.pop();ask()}
+function pick(k){if(busy)return;busy=true;ans.push(k);setTimeout(()=>ans.length<N?ask():load(),180)}
+function load(){show(`<div class="card"><div class="spin">🧪</div><h2>유형 분석 중...</h2></div>`);setTimeout(result,1200)}
+// 최다 득점 유형. 동점이면 답변 조합에 따라 동점 유형 중 하나를 선택(같은 답이면 항상 같은 결과)
+function calc(a){const s={};a.forEach((k,i)=>D.questions[i].options[k].scores.forEach(id=>s[id]=(s[id]||0)+1));
+const max=Math.max(...Object.values(s)),top=D.results.filter(r=>s[r.id]===max);
+return top[parseInt(a.map(k=>k==='A'?0:1).join(''),2)%top.length]}
+function result(){R=calc(ans);const match=(t,m)=>`<div class="card"><h3>${t}</h3><div style="font-size:44px">${emoji(m.name)}</div><h2>${m.name}</h2><p>${m.reason}</p></div>`;
+show(`<div class="card"><div class="big">${R.emoji}</div><p>나의 호르몬 유형은</p><h1>${R.name}</h1><h3>${R.subtitle}</h3><div class="tags">${R.hashtags.map(t=>`<span>${t}</span>`).join('')}</div></div>
+<div class="card left"><p>${R.description}</p></div>
+<div class="card left">${Object.entries(R.stats).map(([k,v])=>`<div class="stat"><div class="top"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('')}</div>
+${match('💞 찰떡 궁합',R.bestMatch)}${match('⚡ 상극 유형',R.worstMatch)}
+<button class="main" onclick="save()">인스타 스토리 카드 저장 📸</button><button onclick="copy()">테스트 링크 복사 🔗</button><button onclick="start()">다시 하기 🔁</button>`)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2500)}
+async function copy(){const u=location.href.split(/[?#]/)[0];
+try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)return prompt('아래 링크를 복사해 주세요',u)}
+toast('링크를 복사했어요')}
+async function save(){
+try{await Promise.race([Promise.all([500,700,900].map(w=>document.fonts.load(w+' 40px Pretendard',D.title+R.name))),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+const box=(a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.fill()};
+const text=(s,a,b,size,w=700,col='#33222e',max=920,al='center')=>{x.font=`${w} ${size}px Pretendard,sans-serif`;x.fillStyle=col;x.textAlign=al;x.fillText(s,a,b,max)};
+const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#ffd6e6');g.addColorStop(1,'#d9e4ff');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+text(D.title,540,130,54,900);box(60,180,960,1640,60,'#fff');
+text(R.emoji,540,420,200);text(R.name,540,550,80,900,'#ff5c93');text(R.subtitle,540,630,38,700,'#33222e',880);
+text(R.hashtags.join('  '),540,710,36,700,'#5b8cff',880);
+Object.entries(R.stats).forEach(([k,v],i)=>{const y=820+i*125;text(k,120,y,40,900,'#33222e',500,'left');text(v,960,y,40,900,'#ff5c93',200,'right');box(120,y+25,840,32,16,'#fff0f6');box(120,y+25,Math.max(32,840*v/100),32,16,'#ff5c93')});
+[['찰떡 궁합',R.bestMatch,'#fff0f6',120],['상극 유형',R.worstMatch,'#eef3ff',555]].forEach(([t,m,f,a])=>{box(a,1250,405,380,40,f);const cx=a+202;text(t,cx,1325,38,900);text(emoji(m.name),cx,1470,110);text(m.name,cx,1570,38,800,'#33222e',370)});
+text('나의 호르몬 유형도 테스트해 보세요',540,1720,36,700,'#806877');
+text('재미로 보는 심리테스트예요',540,1775,28,500,'#806877');
+const url=c.toDataURL('image/png');
+document.getElementById('preview').src=url;modal.style.display='block';
+const a=document.createElement('a');a.href=url;a.download='hormone-result.png';document.body.appendChild(a);a.click();a.remove()}
+start();
+</script>
+</body>
+</html>
